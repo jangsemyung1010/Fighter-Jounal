@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>격투 스포츠 스마트 저널</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen pb-12">
+
+    <!-- 상단 내비게이션 -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-tight text-indigo-400">🥋 FIGHTER JOURNAL</h1>
+            <button id="btn-export" class="bg-slate-800 hover:bg-slate-700 text-sm font-semibold py-1.5 px-3 rounded-lg border border-slate-700 transition">
+                백업 (JSON 내보내기)
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- 왼쪽 사이드바: 작성 이력 -->
+        <section class="md:col-span-1 bg-slate-950/50 p-4 rounded-xl border border-slate-800 h-[fit-content]">
+            <h2 class="text-md font-bold mb-3 text-slate-400">이전 일지 기록</h2>
+            <div id="journal-list" class="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                <!-- 여기에 저장된 목록이 동적으로 들어갑니다. -->
+            </div>
+        </section>
+
+        <!-- 오른쪽 메인: 입력 폼 및 상세 보기 -->
+        <section class="md:col-span-2 space-y-6">
+            <form id="journal-form" class="bg-slate-950 p-6 rounded-xl border border-slate-800 space-y-6">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <h2 class="text-lg font-bold text-indigo-300">오늘의 일지 작성</h2>
+                    <input type="date" id="input-date" class="bg-slate-800 text-slate-100 px-3 py-1.5 rounded-lg border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 1. 2주 간 목표 -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-2">🎯 1. 2주 간 목표 (기술, 심리, 영양, 회복 등)</label>
+                    <textarea id="target-goal" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-slate-600" placeholder="예: 데라히바 가드 스윕 성공률 높이기, 체중 68kg대 유지하기"></textarea>
+                </div>
+
+                <!-- 2. 기술 디테일 및 솔루션 -->
+                <div class="space-y-3 bg-slate-900/40 p-4 rounded-lg border border-slate-800">
+                    <h3 class="text-sm font-bold text-indigo-400">🛠️ 2. 기술 디테일 & 솔루션</h3>
+                    
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">목표 기술</label>
+                        <input type="text" id="tech-target" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="예: 앞발 컷트 킥 후 뒤차기 카운터">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs text-slate-400 mb-1">시도한 기술</label>
+                            <input type="text" id="tech-tried" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="실제 시도한 정황">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">결과</label>
+                            <select id="tech-result" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="성공">성공 🟢</option>
+                                <option value="일부 성공">일부 성공 🟡</option>
+                                <option value="실패">실패 🔴</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">성공/실패 피드백</label>
+                        <textarea id="tech-feedback" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-slate-600" placeholder="실패 원인 및 다음 세션에서 수정할 디테일 기록"></textarea>
+                    </div>
+                </div>
+
+                <!-- 3. 매치업 노트 -->
+                <div class="space-y-3 bg-slate-900/40 p-4 rounded-lg border border-slate-800">
+                    <h3 class="text-sm font-bold text-indigo-400">👥 3. 매치업 노트 (스파링 피드백)</h3>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">스파링 상대방 분석 (스타일, 약점 등)</label>
+                        <input type="text" id="match-opponent" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="예: 김민수 / 오른발 상단 공격 카운터가 빠름">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">나의 대응 방법 ①</label>
+                            <input type="text" id="match-sol1" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="스텝으로 각도 벌리기 등">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">나의 대응 방법 ② (플랜 B)</label>
+                            <input type="text" id="match-sol2" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="막혔을 때 유기적 연계 기술">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 심리적 상태 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-900/40 p-4 rounded-lg border border-slate-800">
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs text-slate-400 mb-1">🧠 4. 집중도 (1-5점)</label>
+                        <input type="range" id="mental-focus" min="1" max="5" value="3" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500 mt-3">
+                        <div class="flex justify-between text-xs text-slate-500 px-1 mt-2">
+                            <span>낮음</span>
+                            <span id="focus-val" class="text-indigo-400 font-bold">3점</span>
+                            <span>최상</span>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-slate-400 mb-1">스트레스 요인</label>
+                        <input type="text" id="mental-stress" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="예: 체중 감량 압박, 업무 피로 등">
+                    </div>
+                </div>
+
+                <!-- 5. 부상 관리 -->
+                <div class="space-y-3 bg-slate-900/40 p-4 rounded-lg border border-slate-800">
+                    <h3 class="text-sm font-bold text-red-400">🩹 5. 부상 관리</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">통증 부위 및 양상</label>
+                            <input type="text" id="injury-pain" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="예: 왼발 아킬레스건 시큰거림">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">대처 처치</label>
+                            <input type="text" id="injury-treatment" class="w-full bg-slate-900 border border-slate-800 rounded-md p-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="예: 아이싱 15분 및 가벼운 테이핑">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 저장 버튼 -->
+                <div class="flex space-x-3 justify-end pt-2">
+                    <button type="button" id="btn-new" class="bg-slate-800 hover:bg-slate-700 text-sm font-semibold py-2 px-5 rounded-lg border border-slate-700 transition">새로 작성</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold py-2 px-6 rounded-lg transition">일지 저장</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        // DOM 요소 가져오기
+        const form = document.getElementById('journal-form');
+        const dateInput = document.getElementById('input-date');
+        const focusInput = document.getElementById('mental-focus');
+        const focusVal = document.getElementById('focus-val');
+        const journalList = document.getElementById('journal-list');
+        const btnNew = document.getElementById('btn-new');
+        const btnExport = document.getElementById('btn-export');
+
+        // 기본 날짜를 오늘로 설정 (KST 시간 대응)
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.value = today;
+
+        // 집중도 슬라이더 바인딩
+        focusInput.addEventListener('input', (e) => {
+            focusVal.textContent = `${e.target.value}점`;
+        });
+
+        // 데이터베이스(로컬스토리지) 역할
+        let logs = JSON.parse(localStorage.getItem('fighter_logs')) || [];
+
+        // 일지 그리기 및 목록 업데이트
+        function renderList() {
+            journalList.innerHTML = '';
+            if (logs.length === 0) {
+                journalList.innerHTML = '<p class="text-xs text-slate-600 py-4 text-center">작성된 일지가 없습니다.</p>';
+                return;
+            }
+
+            // 날짜 기준 최신순 정렬
+            const sortedLogs = [...logs].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedLogs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'p-3 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500 transition cursor-pointer text-left';
+                item.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-300">${log.date}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-indigo-400 font-semibold">${log.techResult || '기록'}</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1 truncate">${log.techTarget || '스파링 훈련'}</p>
+                `;
+                item.addEventListener('click', () => loadLog(log.date));
+                journalList.appendChild(item);
+            });
+        }
+
+        // 일지 저장하기
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const date = dateInput.value;
+            const newLog = {
+                date,
+                targetGoal: document.getElementById('target-goal').value,
+                techTarget: document.getElementById('tech-target').value,
+                techTried: document.getElementById('tech-tried').value,
+                techResult: document.getElementById('tech-result').value,
+                techFeedback: document.getElementById('tech-feedback').value,
+                matchOpponent: document.getElementById('match-opponent').value,
+                matchSol1: document.getElementById('match-sol1').value,
+                matchSol2: document.getElementById('match-sol2').value,
+                mentalFocus: focusInput.value,
+                mentalStress: document.getElementById('mental-stress').value,
+                injuryPain: document.getElementById('injury-pain').value,
+                injuryTreatment: document.getElementById('injury-treatment').value
+            };
+
+            // 기존 동일 날짜 데이터가 있으면 덮어쓰고, 없으면 새로 추가
+            const existingIndex = logs.findIndex(log => log.date === date);
+            if (existingIndex > -1) {
+                logs[existingIndex] = newLog;
+            } else {
+                logs.push(newLog);
+            }
+
+            localStorage.setItem('fighter_logs', JSON.stringify(logs));
+            alert('일지가 성공적으로 저장되었습니다!');
+            renderList();
+        });
+
+        // 선택한 일지 데이터 폼에 불러오기
+        function loadLog(date) {
+            const log = logs.find(l => l.date === date);
+            if (!log) return;
+
+            dateInput.value = log.date;
+            document.getElementById('target-goal').value = log.targetGoal || '';
+            document.getElementById('tech-target').value = log.techTarget || '';
+            document.getElementById('tech-tried').value = log.techTried || '';
+            document.getElementById('tech-result').value = log.techResult || '성공';
+            document.getElementById('tech-feedback').value = log.techFeedback || '';
+            document.getElementById('match-opponent').value = log.matchOpponent || '';
+            document.getElementById('match-sol1').value = log.matchSol1 || '';
+            document.getElementById('match-sol2').value = log.matchSol2 || '';
+            focusInput.value = log.mentalFocus || 3;
+            focusVal.textContent = `${focusInput.value}점`;
+            document.getElementById('mental-stress').value = log.mentalStress || '';
+            document.getElementById('injury-pain').value = log.injuryPain || '';
+            document.getElementById('injury-treatment').value = log.injuryTreatment || '';
+        }
+
+        // 입력 폼 초기화 (새로 쓰기)
+        btnNew.addEventListener('click', () => {
+            form.reset();
+            dateInput.value = today;
+            focusVal.textContent = '3점';
+        });
+
+        // 파일로 백업 데이터 내보내기 (JSON 포맷)
+        btnExport.addEventListener('click', () => {
+            if (logs.length === 0) {
+                alert('내보낼 데이터가 없습니다.');
+                return;
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(logs, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `fighter_journal_backup_${today}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        });
+
+        // 초기 실행시 리스트 그리기
+        renderList();
+    </script>
+</body>
+</html>
